@@ -1,6 +1,5 @@
-import Testing
-
 import Skill_Validation
+import Testing
 
 enum `Skill Frontmatter Boundary Tests` {}
 
