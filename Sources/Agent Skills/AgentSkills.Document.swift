@@ -1,4 +1,4 @@
-extension Skill {
+extension AgentSkills {
     public struct Document: Equatable, Sendable {
         public let name: Swift::String
         public let description: Swift::String
@@ -7,7 +7,7 @@ extension Skill {
         public init(
             source: Swift::String,
             expectedName: Swift::String? = nil
-        ) throws(Skill.Error) {
+        ) throws(Error) {
             let lines = source.split(
                 omittingEmptySubsequences: false
             ) { character in
@@ -129,7 +129,7 @@ extension Skill {
     }
 }
 
-extension Skill.Document {
+extension AgentSkills.Document {
     private static let maximumLineCount = 500
 
     private static func startsWithWhitespace(_ value: Substring) -> Swift::Bool {

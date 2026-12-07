@@ -2,15 +2,10 @@
 
 import PackageDescription
 
-// swift-agent-skills — parsing and validating canonical agent-skill
-// documents.
-//
-// The Skill Validation target is the Institute's sole owner of the
-// agent-skill document contract: closed YAML frontmatter carrying only
-// `name` and `description`, a non-empty body, and the canonical limits.
-// The Codex/ChatGPT projection and the Institute Application coordinator
-// are consumers; policy about where skills live belongs to them, never
-// here.
+// agent-skills — parsing and validating canonical agent-skill
+// documents: closed YAML frontmatter carrying only `name` and
+// `description`, a non-empty body, and the canonical limits. Policy
+// about where skills live belongs to the packages that use it.
 let package = Package(
     name: "agent-skills",
     platforms: [
@@ -22,18 +17,18 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "Skill Validation",
-            targets: ["Skill Validation"]
+            name: "Agent Skills",
+            targets: ["Agent Skills"]
         )
     ],
     targets: [
         .target(
-            name: "Skill Validation"
+            name: "Agent Skills"
         ),
         .testTarget(
-            name: "Skill Validation Tests",
+            name: "Agent Skills Tests",
             dependencies: [
-                .target(name: "Skill Validation")
+                .target(name: "Agent Skills")
             ]
         ),
     ],

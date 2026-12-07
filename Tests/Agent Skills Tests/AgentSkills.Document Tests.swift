@@ -1,16 +1,16 @@
-import Skill_Validation
+import Agent_Skills
 import Testing
 
-enum `Skill Tests` {}
+enum `AgentSkills.Document Tests` {}
 
-extension `Skill Tests` {
+extension `AgentSkills.Document Tests` {
     @Suite
     struct Test {
         @Suite
         struct Unit {
             @Test
             func `parses canonical scalar metadata`() throws {
-                let document = try Skill.Document(
+                let document = try AgentSkills.Document(
                     source: """
                         ---
                         name: example-skill
@@ -29,7 +29,7 @@ extension `Skill Tests` {
 
             @Test
             func `parses canonical block description`() throws {
-                let document = try Skill.Document(
+                let document = try AgentSkills.Document(
                     source: """
                         ---
                         name: example-skill
@@ -50,8 +50,8 @@ extension `Skill Tests` {
 
             @Test
             func `rejects routing metadata`() {
-                #expect(throws: Skill.Error.invalidField("requires")) {
-                    _ = try Skill.Document(
+                #expect(throws: AgentSkills.Document.Error.invalidField("requires")) {
+                    _ = try AgentSkills.Document(
                         source: """
                             ---
                             name: example-skill
@@ -67,12 +67,12 @@ extension `Skill Tests` {
             @Test
             func `rejects a directory name mismatch`() {
                 #expect(
-                    throws: Skill.Error.mismatchedName(
+                    throws: AgentSkills.Document.Error.mismatchedName(
                         expected: "expected-skill",
                         actual: "example-skill"
                     )
                 ) {
-                    _ = try Skill.Document(
+                    _ = try AgentSkills.Document(
                         source: """
                             ---
                             name: example-skill
@@ -87,8 +87,8 @@ extension `Skill Tests` {
 
             @Test
             func `rejects duplicate metadata`() {
-                #expect(throws: Skill.Error.duplicateField("description")) {
-                    _ = try Skill.Document(
+                #expect(throws: AgentSkills.Document.Error.duplicateField("description")) {
+                    _ = try AgentSkills.Document(
                         source: """
                             ---
                             name: example-skill
@@ -103,8 +103,8 @@ extension `Skill Tests` {
 
             @Test
             func `rejects missing canonical metadata`() {
-                #expect(throws: Skill.Error.missingField("description")) {
-                    _ = try Skill.Document(
+                #expect(throws: AgentSkills.Document.Error.missingField("description")) {
+                    _ = try AgentSkills.Document(
                         source: """
                             ---
                             name: example-skill
@@ -117,8 +117,8 @@ extension `Skill Tests` {
 
             @Test
             func `rejects invalid names`() {
-                #expect(throws: Skill.Error.invalidName("Example_Skill")) {
-                    _ = try Skill.Document(
+                #expect(throws: AgentSkills.Document.Error.invalidName("Example_Skill")) {
+                    _ = try AgentSkills.Document(
                         source: """
                             ---
                             name: Example_Skill
@@ -132,8 +132,8 @@ extension `Skill Tests` {
 
             @Test
             func `rejects markup in the boot description`() {
-                #expect(throws: Skill.Error.descriptionContainsMarkup) {
-                    _ = try Skill.Document(
+                #expect(throws: AgentSkills.Document.Error.descriptionContainsMarkup) {
+                    _ = try AgentSkills.Document(
                         source: """
                             ---
                             name: example-skill
@@ -147,8 +147,8 @@ extension `Skill Tests` {
 
             @Test
             func `rejects an empty body`() {
-                #expect(throws: Skill.Error.emptyBody) {
-                    _ = try Skill.Document(
+                #expect(throws: AgentSkills.Document.Error.emptyBody) {
+                    _ = try AgentSkills.Document(
                         source: """
                             ---
                             name: example-skill
@@ -166,8 +166,8 @@ extension `Skill Tests` {
             @Test
             func `rejects descriptions over the byte limit`() {
                 let description = Swift::String(repeating: "x", count: 1_025)
-                #expect(throws: Skill.Error.descriptionIsTooLong) {
-                    _ = try Skill.Document(
+                #expect(throws: AgentSkills.Document.Error.descriptionIsTooLong) {
+                    _ = try AgentSkills.Document(
                         source: """
                             ---
                             name: example-skill
@@ -181,7 +181,7 @@ extension `Skill Tests` {
 
             @Test
             func `normalizes CRLF line endings`() throws {
-                let document = try Skill.Document(
+                let document = try AgentSkills.Document(
                     source:
                         "---\r\nname: example-skill\r\ndescription: Example.\r\n---\r\n# Example\r\n"
                 )
@@ -201,9 +201,9 @@ extension `Skill Tests` {
                     + "\n"
 
                 #expect(
-                    throws: Skill.Error.tooManyLines(actual: 501, maximum: 500)
+                    throws: AgentSkills.Document.Error.tooManyLines(actual: 501, maximum: 500)
                 ) {
-                    _ = try Skill.Document(source: source)
+                    _ = try AgentSkills.Document(source: source)
                 }
             }
         }
@@ -225,7 +225,7 @@ extension `Skill Tests` {
                     Body prose with a rule.
                     """
 
-                let document = try Skill.Document(
+                let document = try AgentSkills.Document(
                     source: source,
                     expectedName: "example-skill"
                 )

@@ -1,6 +1,6 @@
 # agent-skills
 
-Use this package when you need to check that an agent-skill document meets the canonical contract before you load or publish it. Start from `Skill.Document`, and pass the skill's directory name as `expectedName` when you have one.
+Use this package when you need to check that an agent-skill document meets the canonical contract before you load or publish it. Start from `AgentSkills.Document`, and pass the skill's directory name as `expectedName` when you have one.
 
 ## Laws
 

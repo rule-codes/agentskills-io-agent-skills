@@ -1,4 +1,4 @@
-extension Skill {
+extension AgentSkills.Document {
     public enum Error: Swift::Error, Equatable, Sendable {
         case descriptionContainsMarkup
         case descriptionIsEmpty
@@ -14,7 +14,7 @@ extension Skill {
     }
 }
 
-extension Skill.Error: CustomStringConvertible {
+extension AgentSkills.Document.Error: CustomStringConvertible {
     public var description: Swift::String {
         switch self {
         case .descriptionContainsMarkup:

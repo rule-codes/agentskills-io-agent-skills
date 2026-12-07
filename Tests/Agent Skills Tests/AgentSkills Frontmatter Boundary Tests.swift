@@ -1,4 +1,4 @@
-import Skill_Validation
+import Agent_Skills
 import Testing
 
 enum `Skill Frontmatter Boundary Tests` {}
@@ -6,8 +6,8 @@ enum `Skill Frontmatter Boundary Tests` {}
 extension `Skill Frontmatter Boundary Tests` {
     @Suite
     struct `Skill frontmatter boundaries` {
-        private func parse(_ source: String) throws(Skill.Error) -> Skill.Document {
-            try Skill.Document(source: source, expectedName: "example-skill")
+        private func parse(_ source: String) throws(AgentSkills.Document.Error) -> AgentSkills.Document {
+            try AgentSkills.Document(source: source, expectedName: "example-skill")
         }
 
         @Test
@@ -19,7 +19,7 @@ extension `Skill Frontmatter Boundary Tests` {
 
         @Test
         func `a whitespace-only description is empty`() {
-            #expect(throws: Skill.Error.descriptionIsEmpty) {
+            #expect(throws: AgentSkills.Document.Error.descriptionIsEmpty) {
                 _ = try parse("---\nname: example-skill\ndescription: |\n   \n---\n# Example")
             }
         }
@@ -32,7 +32,7 @@ extension `Skill Frontmatter Boundary Tests` {
             "---\nname: example-skill\ndescription: d\n# Example",
         ])
         func `malformed frontmatter is rejected`(_ source: String) {
-            #expect(throws: Skill.Error.invalidFrontmatter) { _ = try parse(source) }
+            #expect(throws: AgentSkills.Document.Error.invalidFrontmatter) { _ = try parse(source) }
         }
 
         @Test
@@ -41,7 +41,7 @@ extension `Skill Frontmatter Boundary Tests` {
             let fits = header + String(repeating: "line\n", count: 495)
             let over = header + String(repeating: "line\n", count: 496)
             _ = try parse(fits)
-            #expect(throws: Skill.Error.tooManyLines(actual: 501, maximum: 500)) { _ = try parse(over) }
+            #expect(throws: AgentSkills.Document.Error.tooManyLines(actual: 501, maximum: 500)) { _ = try parse(over) }
         }
     }
 }
