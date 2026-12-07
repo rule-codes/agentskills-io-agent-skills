@@ -2,12 +2,8 @@
 
 import PackageDescription
 
-// agent-skills — parsing and validating canonical agent-skill
-// documents: closed YAML frontmatter carrying only `name` and
-// `description`, a non-empty body, and the canonical limits. Policy
-// about where skills live belongs to the packages that use it.
 let package = Package(
-    name: "agent-skills",
+    name: "agentskills-io-agent-skills",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
@@ -16,10 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(
-            name: "Agent Skills",
-            targets: ["Agent Skills"]
-        )
+        .library(name: "Agent Skills", targets: ["Agent Skills"])
     ],
     targets: [
         .target(

@@ -1,5 +1,12 @@
-description: "Parsing and validating canonical agent-skill documents"
+# .github/metadata.yaml
+description: "Swift implementation of the Agent Skills specification at agentskills.io: parsing and validating a skill's SKILL.md document in its strict form."
+topics:
+  - standards
+  - agentskills
+  - agent-skills
+  - skills
+  - frontmatter
 homepage: "https://rule.codes"
 readme:
   family: E
-layer: atoms
+layer: standards
