@@ -8,17 +8,7 @@ extension AgentSkills {
             source: Swift::String,
             expectedName: Swift::String? = nil
         ) throws(Error) {
-            let lines = source.split(
-                omittingEmptySubsequences: false
-            ) { character in
-                character == "\n"
-                    || character == "\r\n"
-                    || character == "\r"
-            }
-            let lineCount =
-                lines.last?.isEmpty == true
-                ? lines.dropLast().count
-                : lines.count
+            let lineCount = Lines.count(in: source[...])
             guard lineCount <= Self.maximumLineCount else {
                 throw .tooManyLines(
                     actual: lineCount,
@@ -26,77 +16,82 @@ extension AgentSkills {
                 )
             }
 
-            guard lines.first == "---" else {
+            var lines = Lines(source[...])
+            guard lines.next() == "---" else {
                 throw .invalidFrontmatter
             }
 
-            var fields = [Swift::String: Swift::String]()
-            var index = 1
-            var closingIndex: Swift::Int?
-            while index < lines.count {
-                let line = lines[index]
-                if line == "---" {
-                    closingIndex = index
+            var name: Substring?
+            var description: Substring?
+            var closed = false
+            var line = lines.next()
+            while let current = line {
+                if current == "---" {
+                    closed = true
                     break
                 }
                 guard
-                    !line.isEmpty,
-                    !Self.startsWithWhitespace(line),
-                    let separator = line.firstIndex(of: ":")
+                    !current.isEmpty,
+                    !Self.startsWithWhitespace(current),
+                    let separator = current.firstIndex(of: ":")
                 else {
                     throw .invalidFrontmatter
                 }
 
-                let key = Swift::String(line[..<separator])
+                let key = current[..<separator]
                 guard key == "name" || key == "description" else {
-                    throw .invalidField(key)
+                    throw .invalidField(Swift::String(key))
                 }
-                guard fields[key] == nil else {
-                    throw .duplicateField(key)
+                guard (key == "name" ? name : description) == nil else {
+                    throw .duplicateField(Swift::String(key))
                 }
 
-                let remainder = line[line.index(after: separator)...]
-                let value = Self.trimmingHorizontalWhitespace(remainder)
+                let value = Self.trimmingHorizontalWhitespace(
+                    current[current.index(after: separator)...]
+                )
+                let field: Substring
                 if value == "|" {
-                    index += 1
-                    var continuation = [Swift::String]()
-                    while index < lines.count, lines[index] != "---" {
-                        let continuationLine = lines[index]
-                        guard continuationLine.isEmpty || continuationLine.hasPrefix("  ") else {
+                    var block = ""
+                    var first = true
+                    line = lines.next()
+                    while let continuation = line, continuation != "---" {
+                        guard continuation.isEmpty || continuation.hasPrefix("  ") else {
                             throw .invalidFrontmatter
                         }
-                        continuation.append(
-                            continuationLine.isEmpty
-                                ? ""
-                                : Swift::String(continuationLine.dropFirst(2))
-                        )
-                        index += 1
+                        if !first { block.append("\n") }
+                        first = false
+                        block.append(contentsOf: continuation.dropFirst(2))
+                        line = lines.next()
                     }
-                    fields[key] = continuation.joined(separator: "\n")
-                    continue
+                    field = block[...]
+                } else {
+                    guard !value.isEmpty else {
+                        throw .invalidFrontmatter
+                    }
+                    field = value
+                    line = lines.next()
                 }
-
-                guard !value.isEmpty else {
-                    throw .invalidFrontmatter
+                if key == "name" {
+                    name = field
+                } else {
+                    description = field
                 }
-                fields[key] = Swift::String(value)
-                index += 1
             }
 
-            guard let closingIndex else {
+            guard closed else {
                 throw .invalidFrontmatter
             }
-            guard let name = fields["name"] else {
+            guard let name else {
                 throw .missingField("name")
             }
-            guard let description = fields["description"] else {
+            guard let description else {
                 throw .missingField("description")
             }
             guard Self.isValid(name: name) else {
-                throw .invalidName(name)
+                throw .invalidName(Swift::String(name))
             }
-            if let expectedName, expectedName != name {
-                throw .mismatchedName(expected: expectedName, actual: name)
+            if let expectedName, name != expectedName {
+                throw .mismatchedName(expected: expectedName, actual: Swift::String(name))
             }
 
             let normalizedDescription = Self.trimmingWhitespace(description)
@@ -113,18 +108,14 @@ extension AgentSkills {
                 throw .descriptionContainsMarkup
             }
 
-            let bodyStart = closingIndex + 1
-            let body =
-                bodyStart < lines.count
-                ? lines[bodyStart...].map(Swift::String.init).joined(separator: "\n")
-                : ""
-            guard !Self.trimmingWhitespace(body).isEmpty else {
+            let rest = lines.start.map { source[$0...] } ?? ""
+            guard !rest.allSatisfy(Self.isWhitespace) else {
                 throw .emptyBody
             }
 
-            self.name = name
-            self.description = normalizedDescription
-            self.body = body
+            self.name = Swift::String(name)
+            self.description = Swift::String(normalizedDescription)
+            self.body = Self.body(rest)
         }
     }
 }
@@ -156,8 +147,8 @@ extension AgentSkills.Document {
     }
 
     private static func trimmingWhitespace(
-        _ value: Swift::String
-    ) -> Swift::String {
+        _ value: Substring
+    ) -> Substring {
         var start = value.startIndex
         var end = value.endIndex
         while start != end, isWhitespace(value[start]) {
@@ -168,7 +159,23 @@ extension AgentSkills.Document {
             guard isWhitespace(value[preceding]) else { break }
             end = preceding
         }
-        return Swift::String(value[start..<end])
+        return value[start..<end]
+    }
+
+    /// The body as its lines joined by `\n`, so `\r\n` and `\r` line breaks read as `\n`.
+    private static func body(_ rest: Substring) -> Swift::String {
+        guard rest.contains(where: { $0 == "\r\n" || $0 == "\r" }) else {
+            return Swift::String(rest)
+        }
+        var body = ""
+        var lines = Lines(rest)
+        var first = true
+        while let line = lines.next() {
+            if !first { body.append("\n") }
+            first = false
+            body.append(contentsOf: line)
+        }
+        return body
     }
 
     private static func isWhitespace(_ character: Swift::Character) -> Swift::Bool {
@@ -176,9 +183,10 @@ extension AgentSkills.Document {
             || character == "\t"
             || character == "\n"
             || character == "\r"
+            || character == "\r\n"
     }
 
-    private static func isValid(name: Swift::String) -> Swift::Bool {
+    private static func isValid(name: Substring) -> Swift::Bool {
         guard
             (1...64).contains(name.utf8.count),
             name.first != "-",
