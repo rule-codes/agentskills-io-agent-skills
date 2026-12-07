@@ -10,25 +10,27 @@ extension AgentSkills.Document {
             self.text = text
             self.start = text.startIndex
         }
+    }
+}
 
-        mutating func next() -> Substring? {
-            guard let start else { return nil }
-            guard let end = text[start...].firstIndex(where: Self.isBreak) else {
-                self.start = nil
-                return text[start...]
-            }
-            self.start = text.index(after: end)
-            return text[start..<end]
+extension AgentSkills.Document.Lines {
+    mutating func next() -> Substring? {
+        guard let start else { return nil }
+        guard let end = text[start...].firstIndex(where: Self.isBreak) else {
+            self.start = nil
+            return text[start...]
         }
+        self.start = text.index(after: end)
+        return text[start..<end]
+    }
 
-        /// The number of lines, not counting the empty line after a final line break.
-        static func count(in text: Substring) -> Swift::Int {
-            let breaks = text.count(where: isBreak)
-            return text.last.map(isBreak) == false ? breaks + 1 : breaks
-        }
+    /// The number of lines, not counting the empty line after a final line break.
+    static func count(in text: Substring) -> Swift::Int {
+        let breaks = text.count(where: isBreak)
+        return text.last.map(isBreak) == false ? breaks + 1 : breaks
+    }
 
-        static func isBreak(_ character: Swift::Character) -> Swift::Bool {
-            character == "\n" || character == "\r\n" || character == "\r"
-        }
+    static func isBreak(_ character: Swift::Character) -> Swift::Bool {
+        character == "\n" || character == "\r\n" || character == "\r"
     }
 }

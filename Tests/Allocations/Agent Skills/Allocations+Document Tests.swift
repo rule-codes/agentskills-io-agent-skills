@@ -19,7 +19,9 @@
         @Test
         func `AgentSkills.Document.init(source:expectedName:) parses a canonical document`() {
             Self.record("AgentSkills.Document.init(source:expectedName:)", expected: 2) {
-                Benchmark.consume(try? AgentSkills.Document(source: Self.skill, expectedName: "example-skill"))
+                do throws(AgentSkills.Document.Error) {
+                    Benchmark.consume(try AgentSkills.Document(source: Self.skill, expectedName: "example-skill"))
+                } catch {}
             }
         }
     }
